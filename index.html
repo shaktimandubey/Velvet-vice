@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Velvet &amp; Vice — Erotic Truth or Dare</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg-base: #09050c;
+      --bg-card: #150c1a;
+      --accent-rose: #e11d48;
+      --accent-gold: #f59e0b;
+    }
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(225, 29, 72, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.05) 0%, transparent 60%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      background: rgba(24, 13, 30, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .card-reveal {
+      animation: cardPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes cardPop {
+      0% { opacity: 0; transform: translateY(12px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pulse-glow {
+      box-shadow: 0 0 28px rgba(225, 29, 72, 0.32);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+    ::-webkit-scrollbar-thumb { background: rgba(244,63,94,0.35); border-radius: 9999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-rose-500/30 selection:text-rose-100">
+  <div id="app" class="max-w-4xl mx-auto px-4 py-5 sm:py-8 flex flex-col min-h-screen">
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-600 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-900/40">
+          <i data-lucide="flame" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            Velvet &amp; Vice
+            <span class="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-semibold">18+</span>
+          </h1>
+          <p class="text-xs text-slate-400 flex items-center gap-2">
+            <span id="save-indicator" class="inline-flex items-center gap-1 text-emerald-400/90">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              Auto-saved locally
+            </span>
+            <span id="header-net-status" class="hidden inline-flex items-center gap-1 text-amber-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+              <span id="header-net-text">Online</span>
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-online-open" type="button" class="px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/35 text-xs sm:text-sm font-medium text-indigo-200 flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="wifi" id="online-icon" class="w-4 h-4 text-indigo-400"></i>
+          <span id="online-btn-label">Play Online</span>
+        </button>
+        <button id="btn-sound" type="button" title="Toggle sound effects" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition cursor-pointer">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-custom-open" type="button" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-rose-400"></i>
+          <span class="hidden sm:inline">Custom</span>
+        </button>
+        <button id="btn-history-open" type="button" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="history" class="w-4 h-4 text-amber-400"></i>
+          <span class="hidden sm:inline">History</span>
+          <span id="history-badge" class="px-1.5 py-0.2 rounded-full bg-white/10 text-[11px]">0</span>
+        </button>
+        <button id="btn-restart-open" type="button" class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-xs sm:text-sm font-semibold text-rose-200 flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <span>New Game</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col">
+      <!-- SETUP SCREEN -->
+      <section id="screen-setup" class="glass-panel rounded-3xl p-5 sm:p-8 space-y-7 hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1.5">
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Set the Mood</h2>
+            <p class="text-sm text-slate-300">Play together on one screen, or connect long-distance using a shared room code.</p>
+          </div>
+          <button id="btn-setup-online-cta" type="button" class="self-start sm:self-center px-4 py-2.5 rounded-2xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/40 text-xs sm:text-sm font-semibold text-indigo-200 flex items-center gap-2 transition cursor-pointer shrink-0">
+            <i data-lucide="globe" class="w-4 h-4 text-indigo-300"></i>
+            Connect Far Away (Code)
+          </button>
+        </div>
+
+        <!-- Relationship Mode -->
+        <div class="space-y-3">
+          <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Who's Playing?</label>
+          <div id="mode-selector" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" data-mode="partners" class="mode-btn text-left p-4 rounded-2xl border transition cursor-pointer">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-semibold text-white">Partners</span>
+                <i data-lucide="heart" class="w-4 h-4 text-rose-400"></i>
+              </div>
+              <p class="text-xs text-slate-400">Intimate, sensual, deep tension &amp; bedroom chemistry.</p>
+            </button>
+            <button type="button" data-mode="fwb" class="mode-btn text-left p-4 rounded-2xl border transition cursor-pointer">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-semibold text-white">Friends w/ Benefits</span>
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+              </div>
+              <p class="text-xs text-slate-400">Bold, teasing, no-strings-attached heat &amp; dares.</p>
+            </button>
+            <button type="button" data-mode="friends" class="mode-btn text-left p-4 rounded-2xl border transition cursor-pointer">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-semibold text-white">Close Friends</span>
+                <i data-lucide="flame" class="w-4 h-4 text-fuchsia-400"></i>
+              </div>
+              <p class="text-xs text-slate-400">Flirty, cheeky, spicy confessions &amp; party dares.</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Heat Level -->
+        <div class="space-y-3">
+          <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Heat Level</label>
+          <div id="heat-selector" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button type="button" data-heat="progressive" class="heat-btn p-3 rounded-xl border text-left transition cursor-pointer">
+              <div class="font-semibold text-sm text-white">Progressive</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Builds up each round</div>
+            </button>
+            <button type="button" data-heat="flirty" class="heat-btn p-3 rounded-xl border text-left transition cursor-pointer">
+              <div class="font-semibold text-sm text-pink-300">Flirty</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Warm-up &amp; teasing</div>
+            </button>
+            <button type="button" data-heat="spicy" class="heat-btn p-3 rounded-xl border text-left transition cursor-pointer">
+              <div class="font-semibold text-sm text-amber-300">Spicy</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Hands-on &amp; bold</div>
+            </button>
+            <button type="button" data-heat="steamy" class="heat-btn p-3 rounded-xl border text-left transition cursor-pointer">
+              <div class="font-semibold text-sm text-rose-400">Steamy</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Erotic &amp; uninhibited</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Players -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Players (2–8)</label>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <span>Turn Order:</span>
+              <button type="button" id="btn-turn-order" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-medium cursor-pointer">Sequential</button>
+            </div>
+          </div>
+
+          <div id="setup-players-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+          <div class="flex gap-2">
+            <input id="input-new-player" type="text" maxlength="24" placeholder="Add player name..." class="flex-1 px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500" />
+            <button id="btn-add-player" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-semibold text-white transition cursor-pointer">
+              Add
+            </button>
+          </div>
+        </div>
+
+        <!-- Consent Note & Start -->
+        <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-white/10">
+          <p class="text-xs text-slate-400 max-w-md">
+            <strong class="text-slate-200">Consent first:</strong> Anyone can skip or swap a prompt anytime—no pressure, no judgment.
+          </p>
+          <button id="btn-start-game" type="button" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-bold text-base shadow-lg shadow-rose-900/50 transition transform active:scale-[0.98] cursor-pointer">
+            Start Playing
+          </button>
+        </div>
+      </section>
+
+      <!-- GAMEPLAY SCREEN -->
+      <section id="screen-game" class="flex-1 flex flex-col gap-5 hidden">
+        <!-- Top Status Bar -->
+        <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="current-player-avatar" class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-lg text-white shadow-md"></div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Current Turn • Round <span id="round-num">1</span></div>
+              <div id="current-player-name" class="text-lg font-bold text-white"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="badge-mode" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs text-slate-300 font-medium"></span>
+            <select id="select-live-heat" aria-label="Change heat level" class="px-2.5 py-1 rounded-lg bg-black/50 border border-white/15 text-xs text-rose-200 font-medium focus:outline-none focus:border-rose-500 cursor-pointer">
+              <option value="progressive">Heat: Progressive</option>
+              <option value="flirty">Heat: Flirty</option>
+              <option value="spicy">Heat: Spicy</option>
+              <option value="steamy">Heat: Steamy</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Center Stage: Choice OR Active Prompt Card -->
+        <div class="flex-1 flex flex-col justify-center">
+          <!-- Choice State -->
+          <div id="stage-choice" class="glass-panel rounded-3xl p-6 sm:p-10 text-center space-y-7 card-reveal">
+            <div class="space-y-2">
+              <span id="choice-heat-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider"></span>
+              <h2 class="text-2xl sm:text-3xl font-bold text-white"><span id="choice-player-name"></span>, choose your fate</h2>
+              <p class="text-sm text-slate-400">Pick Truth, Dare, or let the deck decide.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto">
+              <button id="btn-pick-truth" type="button" class="group p-6 rounded-2xl bg-gradient-to-br from-fuchsia-950/70 to-slate-900/90 hover:from-fuchsia-900/80 hover:to-slate-900 border border-fuchsia-500/30 hover:border-fuchsia-400/60 transition text-left space-y-2 cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="text-xl font-bold text-fuchsia-200">Truth</span>
+                  <i data-lucide="message-circle-heart" class="w-6 h-6 text-fuchsia-400 group-hover:scale-110 transition"></i>
+                </div>
+                <p class="text-xs text-slate-400">Confessions, desires, fantasies &amp; secrets.</p>
+              </button>
+
+              <button id="btn-pick-dare" type="button" class="group p-6 rounded-2xl bg-gradient-to-br from-rose-950/70 to-slate-900/90 hover:from-rose-900/80 hover:to-slate-900 border border-rose-500/35 hover:border-rose-400/70 transition text-left space-y-2 pulse-glow cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="text-xl font-bold text-rose-200">Dare</span>
+                  <i data-lucide="flame" class="w-6 h-6 text-rose-400 group-hover:scale-110 transition"></i>
+                </div>
+                <p class="text-xs text-slate-400">Sensual actions, touch, teasing &amp; bold moves.</p>
+              </button>
+            </div>
+
+            <div>
+              <button id="btn-pick-random" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-slate-300 transition cursor-pointer">
+                <i data-lucide="shuffle" class="w-4 h-4 text-amber-400"></i>
+                Surprise Me
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Card State -->
+          <div id="stage-card" class="glass-panel rounded-3xl p-6 sm:p-9 space-y-6 card-reveal hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="card-type-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"></span>
+                <span id="card-heat-badge" class="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider"></span>
+              </div>
+              <button id="btn-swap-card" type="button" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 transition cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                Swap Prompt
+              </button>
+            </div>
+
+            <div class="py-4 sm:py-6 text-center">
+              <p id="card-text" class="text-xl sm:text-2xl font-semibold leading-relaxed text-white max-w-2xl mx-auto"></p>
+            </div>
+
+            <!-- Optional Timer -->
+            <div id="card-timer-box" class="flex flex-wrap items-center justify-center gap-3 py-3 px-4 rounded-2xl bg-black/35 border border-white/10 max-w-sm mx-auto">
+              <i data-lucide="timer" class="w-4 h-4 text-amber-400"></i>
+              <span id="timer-display" class="font-mono text-lg font-bold text-amber-300">00:45</span>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-timer-toggle" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-semibold cursor-pointer">Start</button>
+                <button id="btn-timer-reset" type="button" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-xs cursor-pointer">Reset</button>
+              </div>
+            </div>
+
+            <!-- Card Actions -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
+              <button id="btn-card-complete" type="button" class="flex-1 sm:flex-initial px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 transition cursor-pointer">
+                <i data-lucide="check" class="w-5 h-5"></i>
+                Completed (+1)
+              </button>
+              <button id="btn-card-skip" type="button" class="flex-1 sm:flex-initial px-6 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 font-semibold text-sm sm:text-base flex items-center justify-center gap-2 transition cursor-pointer">
+                <i data-lucide="skip-forward" class="w-4 h-4"></i>
+                Pass / Drink
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scoreboard Strip -->
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Players &amp; Scoreboard</span>
+            <span id="deck-remaining" class="text-[11px] text-slate-400"></span>
+          </div>
+          <div id="scoreboard-list" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Play Online (Common Code P2P) -->
+  <div id="modal-online" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 space-y-5 border border-indigo-500/35">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="globe" class="w-5 h-5 text-indigo-400"></i>
+          Play Online Together
+        </h3>
+        <button type="button" data-close-modal="modal-online" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Enter the same secret room code on both browsers to sync turns, cards, and timers live over the internet. Keep both screens awake while connecting.
+      </p>
+
+      <!-- Status Banner -->
+      <div id="online-status-box" class="p-3 rounded-xl bg-black/40 border border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="online-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0"></span>
+          <span id="online-status-text" class="text-xs text-slate-300 break-words">Not connected (Local mode)</span>
+        </div>
+        <button id="btn-online-disconnect" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 text-xs font-semibold hidden cursor-pointer shrink-0">
+          Disconnect
+        </button>
+      </div>
+
+      <!-- Code & Name Form -->
+      <div id="online-controls" class="space-y-3">
+        <div>
+          <label class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Common Room Code</label>
+          <div class="mt-1 flex gap-2">
+            <input id="input-room-code" type="text" maxlength="16" placeholder="e.g. VELVET99" class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm font-mono uppercase tracking-widest text-white placeholder-slate-500 focus:outline-none focus:border-indigo-400" />
+            <button id="btn-gen-code" type="button" title="Generate random code" class="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 text-xs font-medium cursor-pointer">
+              Random
+            </button>
+            <button id="btn-copy-code" type="button" title="Copy code" class="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 text-xs font-medium cursor-pointer">
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Your Name (for Guest Join)</label>
+          <input id="input-remote-name" type="text" maxlength="24" placeholder="Optional: e.g. Alex" class="mt-1 w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-400" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button id="btn-host-room" type="button" class="py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition cursor-pointer flex items-center justify-center gap-1.5">
+            <i data-lucide="radio" class="w-4 h-4"></i>
+            Host Room
+          </button>
+          <button id="btn-join-room" type="button" class="py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm transition cursor-pointer flex items-center justify-center gap-1.5">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            Join Room
+          </button>
+        </div>
+      </div>
+
+      <!-- Connected Quick Nudge -->
+      <div id="online-connected-actions" class="pt-1 hidden">
+        <button id="btn-send-nudge" type="button" class="w-full py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+          Send a Flirty Nudge
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Restart / New Game -->
+  <div id="modal-restart" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 space-y-5 border border-rose-500/30">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="rotate-ccw" class="w-5 h-5 text-rose-400"></i>
+          Restart Game?
+        </h3>
+        <button type="button" data-close-modal="modal-restart" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-sm text-slate-300">Choose how you'd like to start fresh. Your custom prompts will be kept either way.</p>
+      <div class="space-y-2.5">
+        <button id="btn-restart-same" type="button" class="w-full p-3.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-left transition cursor-pointer">
+          <div class="font-semibold text-sm text-white">Restart with Same Players</div>
+          <div class="text-xs text-slate-400">Resets scores, round counter, and reshuffles the deck.</div>
+        </button>
+        <button id="btn-restart-full" type="button" class="w-full p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-left transition cursor-pointer">
+          <div class="font-semibold text-sm text-white">Full New Game (Setup Screen)</div>
+          <div class="text-xs text-slate-400">Change players, relationship mode, or heat level.</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Custom Prompt -->
+  <div id="modal-custom" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 space-y-4 border border-white/15">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="plus-circle" class="w-5 h-5 text-rose-400"></i>
+          Add Custom Prompt
+        </h3>
+        <button type="button" data-close-modal="modal-custom" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <select id="custom-type" class="px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-sm text-white">
+            <option value="truth">Truth</option>
+            <option value="dare">Dare</option>
+          </select>
+          <select id="custom-heat" class="px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-sm text-white">
+            <option value="flirty">Flirty</option>
+            <option value="spicy">Spicy</option>
+            <option value="steamy" selected>Steamy</option>
+          </select>
+        </div>
+        <textarea id="custom-text" rows="3" placeholder="Write your prompt... Tip: use {other} to insert another player's name automatically." class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"></textarea>
+        <p id="custom-feedback" class="text-xs text-emerald-400 hidden"></p>
+        <button id="btn-save-custom" type="button" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm transition cursor-pointer">
+          Save to Deck
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: History -->
+  <div id="modal-history" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-6 space-y-4 border border-white/15 max-h-[82vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="history" class="w-5 h-5 text-amber-400"></i>
+          Session History
+        </h3>
+        <button type="button" data-close-modal="modal-history" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="history-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-white/15 text-xs sm:text-sm text-white shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'velvet_vice_tod_v1';
+      const ROOM_PREFIX = 'velvet-vice-room-';
+
+      const PEER_CONFIG = {
+        debug: 1,
+        config: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' },
+            { urls: 'stun:stun3.l.google.com:19302' },
+            { urls: 'stun:stun4.l.google.com:19302' }
+          ],
+          iceCandidatePoolSize: 10
+        }
+      };
+
+      const PLAYER_COLORS = [
+        'from-rose-500 to-pink-600',
+        'from-fuchsia-500 to-purple-600',
+        'from-amber-500 to-orange-600',
+        'from-violet-500 to-indigo-600',
+        'from-pink-500 to-rose-600',
+        'from-teal-500 to-emerald-600',
+        'from-red-500 to-rose-700',
+        'from-sky-500 to-blue-600'
+      ];
+
+      const BASE_DECK = [
+        { id: 'p-f-1', mode: 'partners', type: 'truth', heat: 'flirty', text: 'What outfit of {other}\'s makes it hardest for you to keep your hands to yourself?' },
+        { id: 'p-f-2', mode: 'partners', type: 'truth', heat: 'flirty', text: 'When was the last time you daydreamed about {other} during the middle of the day?' },
+        { id: 'p-f-3', mode: 'partners', type: 'truth', heat: 'flirty', text: 'What is one small non-sexual thing {other} does that instantly turns you on?' },
+        { id: 'p-f-4', mode: 'partners', type: 'dare', heat: 'flirty', timer: 30, text: 'Whisper in {other}\'s ear exactly what you want to do to them later tonight.' },
+        { id: 'p-f-5', mode: 'partners', type: 'dare', heat: 'flirty', timer: 45, text: 'Give {other} a slow, lingering kiss on the neck and collarbone—no hands allowed.' },
+        { id: 'p-f-6', mode: 'partners', type: 'dare', heat: 'flirty', timer: 30, text: 'Maintain intense eye contact with {other} for 30 seconds while holding their hips close.' },
+
+        { id: 'p-s-1', mode: 'partners', type: 'truth', heat: 'spicy', text: 'What is your favorite memory of a time we couldn\'t wait to get each other\'s clothes off?' },
+        { id: 'p-s-2', mode: 'partners', type: 'truth', heat: 'spicy', text: 'Where on your body do you secretly wish {other} spent twice as much time touching?' },
+        { id: 'p-s-3', mode: 'partners', type: 'truth', heat: 'spicy', text: 'Do you prefer taking control or letting {other} take complete charge? Why?' },
+        { id: 'p-s-4', mode: 'partners', type: 'dare', heat: 'spicy', timer: 60, text: 'Sit on {other}\'s lap facing them and kiss them deeply for 60 seconds without breaking contact.' },
+        { id: 'p-s-5', mode: 'partners', type: 'dare', heat: 'spicy', timer: 45, text: 'Remove one piece of {other}\'s clothing using only your teeth or one hand.' },
+        { id: 'p-s-6', mode: 'partners', type: 'dare', heat: 'spicy', timer: 60, text: 'Give {other} a sensual, slow massage on their inner thighs and lower back.' },
+
+        { id: 'p-st-1', mode: 'partners', type: 'truth', heat: 'steamy', text: 'Describe in vivid detail a fantasy you\'ve been wanting to try with {other} that we haven\'t done yet.' },
+        { id: 'p-st-2', mode: 'partners', type: 'truth', heat: 'steamy', text: 'What sound or phrase from {other} in bed pushes you right over the edge?' },
+        { id: 'p-st-3', mode: 'partners', type: 'truth', heat: 'steamy', text: 'If you had {other} tied to the bed for 20 minutes with zero rules, what would your first move be?' },
+        { id: 'p-st-4', mode: 'partners', type: 'dare', heat: 'steamy', timer: 60, text: 'Blindfold {other} (or have them close their eyes) and tease them with your lips and fingertips anywhere except their mouth for 60 seconds.' },
+        { id: 'p-st-5', mode: 'partners', type: 'dare', heat: 'steamy', timer: 45, text: 'Pin {other} gently against the nearest wall or couch and kiss them like you\'re about to take them right there.' },
+        { id: 'p-st-6', mode: 'partners', type: 'dare', heat: 'steamy', timer: 60, text: 'Trace your tongue slowly from {other}\'s jawline down to their chest, taking your time.' },
+
+        { id: 'fwb-f-1', mode: 'fwb', type: 'truth', heat: 'flirty', text: 'What first gave away that there was sexual tension between you and {other}?' },
+        { id: 'fwb-f-2', mode: 'fwb', type: 'truth', heat: 'flirty', text: 'Have you ever sent a risky text to {other} and immediately panicked waiting for a reply?' },
+        { id: 'fwb-f-3', mode: 'fwb', type: 'truth', heat: 'flirty', text: 'What\'s the hottest compliment {other} has ever given you?' },
+        { id: 'fwb-f-4', mode: 'fwb', type: 'dare', heat: 'flirty', timer: 30, text: 'Let {other} trace their fingers slowly down your arm and neck while you stay completely still.' },
+        { id: 'fwb-f-5', mode: 'fwb', type: 'dare', heat: 'flirty', timer: 30, text: 'Pull {other} in by the waist and give them a slow, teasing kiss that stops right before it gets too intense.' },
+        { id: 'fwb-f-6', mode: 'fwb', type: 'dare', heat: 'flirty', timer: 45, text: 'Trade shirts or let {other} unbutton one button of whatever you\'re wearing.' },
+
+        { id: 'fwb-s-1', mode: 'fwb', type: 'truth', heat: 'spicy', text: 'What\'s the best hookup you and {other} have had so far—and what made it unforgettable?' },
+        { id: 'fwb-s-2', mode: 'fwb', type: 'truth', heat: 'spicy', text: 'Have you ever been turned on around {other} in public when you couldn\'t do anything about it?' },
+        { id: 'fwb-s-3', mode: 'fwb', type: 'truth', heat: 'spicy', text: 'What is one kink or move you love that {other} does effortlessly?' },
+        { id: 'fwb-s-4', mode: 'fwb', type: 'dare', heat: 'spicy', timer: 45, text: 'Give {other} a 45-second lap dance or grind slowly against them to your favorite beat.' },
+        { id: 'fwb-s-5', mode: 'fwb', type: 'dare', heat: 'spicy', timer: 45, text: 'Kiss and lightly bite {other}\'s earlobe and neck until they let out a sound.' },
+        { id: 'fwb-s-6', mode: 'fwb', type: 'dare', heat: 'spicy', timer: 60, text: 'Take off one item of your own clothing and let {other} decide where to place their hands for 30 seconds.' },
+
+        { id: 'fwb-st-1', mode: 'fwb', type: 'truth', heat: 'steamy', text: 'If we threw away all boundaries tonight, what\'s the wildest thing you\'d ask {other} to do?' },
+        { id: 'fwb-st-2', mode: 'fwb', type: 'truth', heat: 'steamy', text: 'What\'s the filthiest thought you\'ve had about {other} this week?' },
+        { id: 'fwb-st-3', mode: 'fwb', type: 'truth', heat: 'steamy', text: 'Quickie in a risky spot or an all-night marathon with {other}? Tell us your exact scenario.' },
+        { id: 'fwb-st-4', mode: 'fwb', type: 'dare', heat: 'steamy', timer: 60, text: 'Straddle {other} and make out passionately for 60 seconds—hands are allowed to roam.' },
+        { id: 'fwb-st-5', mode: 'fwb', type: 'dare', heat: 'steamy', timer: 45, text: 'Whisper a dirty, unfiltered command to {other} that they have to follow for the next 30 seconds.' },
+        { id: 'fwb-st-6', mode: 'fwb', type: 'dare', heat: 'steamy', timer: 60, text: 'Run an ice cube (or your warm lips) down {other}\'s chest and stomach.' },
+
+        { id: 'fr-f-1', mode: 'friends', type: 'truth', heat: 'flirty', text: 'Be honest: who in this room have you ever wondered what it would be like to kiss?' },
+        { id: 'fr-f-2', mode: 'friends', type: 'truth', heat: 'flirty', text: 'What is the boldest thing you\'ve ever done on a first date?' },
+        { id: 'fr-f-3', mode: 'friends', type: 'truth', heat: 'flirty', text: 'What\'s your biggest physical turn-on that people wouldn\'t guess about you?' },
+        { id: 'fr-f-4', mode: 'friends', type: 'dare', heat: 'flirty', timer: 30, text: 'Look {other} in the eyes and deliver your smoothest, most seductive pickup line without laughing.' },
+        { id: 'fwb-fr-5', mode: 'friends', type: 'dare', heat: 'flirty', timer: 30, text: 'Give {other} a lingering kiss on the cheek or corner of the lips.' },
+        { id: 'fr-f-6', mode: 'friends', type: 'dare', heat: 'flirty', timer: 30, text: 'Let {other} rate your kissing style—or prove it with a 5-second kiss on the hand or wrist.' },
+
+        { id: 'fr-s-1', mode: 'friends', type: 'truth', heat: 'spicy', text: 'What\'s the most adventurous place you\'ve ever hooked up with someone?' },
+        { id: 'fr-s-2', mode: 'friends', type: 'truth', heat: 'spicy', text: 'Have you ever had a spicy dream about someone in this room? Spill the details.' },
+        { id: 'fr-s-3', mode: 'friends', type: 'truth', heat: 'spicy', text: 'What is one bedroom skill you\'re secretly proud of?' },
+        { id: 'fr-s-4', mode: 'friends', type: 'dare', heat: 'spicy', timer: 30, text: 'Sit close to {other} with your thighs touching and let them feed you a drink or snack.' },
+        { id: 'fr-s-5', mode: 'friends', type: 'dare', heat: 'spicy', timer: 45, text: 'Give {other} a 45-second shoulder and neck massage while whispering compliments.' },
+        { id: 'fr-s-6', mode: 'friends', type: 'dare', heat: 'spicy', timer: 30, text: 'Show the group your go-to seductive dance move for 20 seconds.' },
+
+        { id: 'fr-st-1', mode: 'friends', type: 'truth', heat: 'steamy', text: 'What is your top fantasy that you\'ve never told anyone in this group?' },
+        { id: 'fr-st-2', mode: 'friends', type: 'truth', heat: 'steamy', text: 'If you had to spend one wild, no-regrets night with someone here, who would it be and why?' },
+        { id: 'fr-st-3', mode: 'friends', type: 'truth', heat: 'steamy', text: 'What\'s the most risqué photo or video you\'ve ever taken—and who was it for?' },
+        { id: 'fr-st-4', mode: 'friends', type: 'dare', heat: 'steamy', timer: 30, text: 'Share a bold 10-second kiss with {other} (or both take a sip and swap a daring compliment).' },
+        { id: 'fr-st-5', mode: 'friends', type: 'dare', heat: 'steamy', timer: 45, text: 'Demonstrate your favorite kissing technique on {other}\'s neck or collarbone for 15 seconds.' },
+        { id: 'fr-st-6', mode: 'friends', type: 'dare', heat: 'steamy', timer: 45, text: 'Remove one accessory or layer of clothing of {other}\'s choice for the next 3 rounds.' }
+      ];
+
+      function defaultState() {
+        return {
+          screen: 'setup',
+          mode: 'partners',
+          heatSetting: 'progressive',
+          turnOrder: 'sequential',
+          soundEnabled: true,
+          players: [
+            { id: 'pl-1', name: 'Player 1', color: PLAYER_COLORS[0], completed: 0, skipped: 0 },
+            { id: 'pl-2', name: 'Player 2', color: PLAYER_COLORS[1], completed: 0, skipped: 0 }
+          ],
+          currentPlayerIndex: 0,
+          round: 1,
+          turnsInRound: 0,
+          currentCard: null,
+          usedIds: [],
+          customPrompts: [],
+          history: []
+        };
+      }
+
+      let state = loadState();
+      let timerInterval = null;
+      let timerSecondsLeft = 0;
+      let timerRunning = false;
+      let audioCtx = null;
+
+      // Online P2P state
+      const net = {
+        role: 'local', // 'local' | 'host' | 'guest'
+        code: '',
+        status: 'disconnected', // 'disconnected' | 'connecting' | 'waiting' | 'connected'
+        statusMsg: 'Not connected (Local mode)',
+        peer: null,
+        conn: null,
+        connectTimeout: null
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.players) || parsed.players.length < 2) {
+            return defaultState();
+          }
+          return { ...defaultState(), ...parsed };
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        if (net.role === 'host' && net.conn && net.conn.open) {
+          try {
+            net.conn.send({ type: 'STATE_SYNC', state });
+          } catch (e) {}
+        }
+      }
+
+      function sendGuestAction(action, payload = {}) {
+        if (net.role === 'guest' && net.conn && net.conn.open) {
+          try {
+            net.conn.send({ type: 'ACTION', action, payload });
+            return true;
+          } catch (e) {
+            showToast('Connection lost—could not send action');
+            return false;
+          }
+        }
+        return false;
+      }
+
+      function broadcastEvent(type, payload = {}) {
+        if (net.conn && net.conn.open) {
+          try {
+            net.conn.send({ type, payload });
+          } catch (e) {}
+        }
+      }
+
+      function normalizeCode(raw) {
+        return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16);
+      }
+
+      function generateRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = '';
+        for (let i = 0; i < 6; i++) {
+          out += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return out;
+      }
+
+      function clearConnectTimeout() {
+        if (net.connectTimeout) {
+          clearTimeout(net.connectTimeout);
+          net.connectTimeout = null;
+        }
+      }
+
+      function cleanupPeer() {
+        clearConnectTimeout();
+        try {
+          if (net.conn) net.conn.close();
+        } catch (e) {}
+        try {
+          if (net.peer) net.peer.destroy();
+        } catch (e) {}
+        net.peer = null;
+        net.conn = null;
+        net.role = 'local';
+        net.status = 'disconnected';
+        net.statusMsg = 'Not connected (Local mode)';
+        updateOnlineUI();
+      }
+
+      function setupConnectionHandlers(conn, role) {
+        net.conn = conn;
+        conn.on('open', () => {
+          clearConnectTimeout();
+          net.status = 'connected';
+          net.statusMsg = role === 'host'
+            ? `Partner joined room ${net.code}`
+            : `Connected to room ${net.code}`;
+          updateOnlineUI();
+          playTone(720, 0.14, 'triangle');
+          showToast(net.statusMsg);
+
+          if (role === 'host') {
+            try {
+              conn.send({ type: 'STATE_SYNC', state });
+            } catch (e) {}
+          } else {
+            const guestName = document.getElementById('input-remote-name').value.trim();
+            if (guestName) {
+              try {
+                conn.send({ type: 'GUEST_HELLO', name: guestName });
+              } catch (e) {}
+            }
+          }
+        });
+
+        conn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'STATE_SYNC' && net.role === 'guest' && msg.state) {
+            state = { ...defaultState(), ...msg.state };
+            saveState();
+            render();
+          } else if (msg.type === 'GUEST_HELLO' && net.role === 'host' && msg.name) {
+            if (state.players[1] && (state.players[1].name === 'Player 2' || !state.players[1].name.trim())) {
+              state.players[1].name = msg.name.slice(0, 24);
+              saveState();
+              render();
+            }
+            showToast(`${msg.name} connected!`);
+          } else if (msg.type === 'NUDGE') {
+            playTone(840, 0.16, 'sine');
+            showToast('Your partner sent a flirty nudge!');
+          } else if (msg.type === 'TIMER_SYNC' && net.role === 'guest') {
+            timerSecondsLeft = msg.payload.seconds;
+            timerRunning = msg.payload.running;
+            renderGame();
+          } else if (msg.type === 'ACTION' && net.role === 'host') {
+            handleRemoteAction(msg.action, msg.payload || {});
+          }
+        });
+
+        conn.on('close', () => {
+          clearConnectTimeout();
+          showToast('Remote partner disconnected');
+          if (net.role === 'host') {
+            net.conn = null;
+            net.status = 'waiting';
+            net.statusMsg = `Waiting for partner on code ${net.code}...`;
+            updateOnlineUI();
+          } else {
+            cleanupPeer();
+          }
+        });
+
+        conn.on('error', (err) => {
+          clearConnectTimeout();
+          console.error('PeerJS DataConnection error:', err);
+          net.statusMsg = `Connection error (${err && err.type ? err.type : 'network blocked'}). Try mobile data or reconnect.`;
+          updateOnlineUI();
+          showToast('Connection error');
+        });
+      }
+
+      function handleRemoteAction(action, payload) {
+        if (action === 'PICK_TRUTH') {
+          timerSecondsLeft = 0;
+          drawPrompt('truth');
+        } else if (action === 'PICK_DARE') {
+          timerSecondsLeft = 0;
+          drawPrompt('dare');
+        } else if (action === 'PICK_RANDOM') {
+          timerSecondsLeft = 0;
+          drawPrompt(Math.random() < 0.5 ? 'truth' : 'dare');
+        } else if (action === 'SWAP') {
+          stopTimer();
+          timerSecondsLeft = 0;
+          drawPrompt(state.currentCard ? state.currentCard.type : null);
+        } else if (action === 'COMPLETE') {
+          advanceTurn('completed');
+        } else if (action === 'SKIP') {
+          advanceTurn('skipped');
+        } else if (action === 'SET_HEAT' && payload.heat) {
+          state.heatSetting = payload.heat;
+          saveState();
+          render();
+        } else if (action === 'ADD_CUSTOM' && payload.prompt) {
+          state.customPrompts.push(payload.prompt);
+          saveState();
+          render();
+          showToast('Partner added a custom prompt!');
+        } else if (action === 'RESTART_SAME') {
+          performRestartSame();
+        } else if (action === 'RESTART_FULL') {
+          performRestartFull();
+        } else if (action === 'TIMER_TOGGLE') {
+          toggleTimer();
+        } else if (action === 'TIMER_RESET') {
+          resetTimer();
+        }
+      }
+
+      function startHostRoom() {
+        const input = document.getElementById('input-room-code');
+        let code = normalizeCode(input.value);
+        if (!code) {
+          code = generateRoomCode();
+          input.value = code;
+        }
+        if (code.length < 4) {
+          showToast('Use at least 4 characters for the code');
+          return;
+        }
+        if (typeof window.Peer === 'undefined') {
+          showToast('Online library could not load. Check internet connection.');
+          return;
+        }
+
+        cleanupPeer();
+        net.role = 'host';
+        net.code = code;
+        net.status = 'connecting';
+        net.statusMsg = `Opening room ${code}...`;
+        updateOnlineUI();
+
+        net.connectTimeout = setTimeout(() => {
+          if (net.status === 'connecting') {
+            net.status = 'disconnected';
+            net.statusMsg = 'Timed out reaching signaling server. Check internet/Wi-Fi and try again.';
+            net.role = 'local';
+            updateOnlineUI();
+            showToast('Host timeout');
+          }
+        }, 15000);
+
+        try {
+          const peer = new window.Peer(ROOM_PREFIX + code, PEER_CONFIG);
+          net.peer = peer;
+
+          peer.on('open', () => {
+            clearConnectTimeout();
+            net.status = 'waiting';
+            net.statusMsg = `Waiting for partner on code ${code}...`;
+            updateOnlineUI();
+            showToast(`Room ${code} ready! Share the code.`);
+          });
+
+          peer.on('connection', (conn) => {
+            if (net.conn && net.conn.open) {
+              try { net.conn.close(); } catch (e) {}
+            }
+            setupConnectionHandlers(conn, 'host');
+          });
+
+          peer.on('error', (err) => {
+            clearConnectTimeout();
+            console.error('PeerJS Host error:', err);
+            const errType = err && err.type ? err.type : 'unknown';
+            if (errType === 'unavailable-id') {
+              net.status = 'disconnected';
+              net.statusMsg = `Code ${code} is already hosted—try Join Room or pick a new code.`;
+              net.role = 'local';
+              updateOnlineUI();
+              showToast('Code already in use');
+            } else {
+              net.status = 'disconnected';
+              net.statusMsg = `Could not reach signaling server (${errType}). Try again or switch Wi-Fi/mobile data.`;
+              net.role = 'local';
+              updateOnlineUI();
+              showToast('Connection failed');
+            }
+          });
+        } catch (e) {
+          cleanupPeer();
+          showToast('Could not start online room');
+        }
+      }
+
+      function startJoinRoom() {
+        const input = document.getElementById('input-room-code');
+        const code = normalizeCode(input.value);
+        if (code.length < 4) {
+          showToast('Enter the shared room code (4+ chars)');
+          return;
+        }
+        if (typeof window.Peer === 'undefined') {
+          showToast('Online library could not load. Check internet connection.');
+          return;
+        }
+
+        cleanupPeer();
+        net.role = 'guest';
+        net.code = code;
+        net.status = 'connecting';
+        net.statusMsg = `Joining room ${code}...`;
+        updateOnlineUI();
+
+        net.connectTimeout = setTimeout(() => {
+          if (net.status === 'connecting') {
+            net.status = 'disconnected';
+            net.statusMsg = `Timed out connecting to ${code}. Ensure host is open & waiting, or try switching one phone to mobile data.`;
+            net.role = 'local';
+            updateOnlineUI();
+            showToast('Join timeout');
+          }
+        }, 18000);
+
+        try {
+          const peer = new window.Peer(PEER_CONFIG);
+          net.peer = peer;
+
+          peer.on('open', () => {
+            const conn = peer.connect(ROOM_PREFIX + code, { reliable: true });
+            setupConnectionHandlers(conn, 'guest');
+          });
+
+          peer.on('error', (err) => {
+            clearConnectTimeout();
+            console.error('PeerJS Guest error:', err);
+            const errType = err && err.type ? err.type : 'unknown';
+            if (errType === 'peer-unavailable') {
+              net.status = 'disconnected';
+              net.statusMsg = `No host found for code ${code}. Ask partner to tap Host Room first.`;
+              net.role = 'local';
+              updateOnlineUI();
+              showToast('Room not found');
+            } else {
+              net.status = 'disconnected';
+              net.statusMsg = `Connection error (${errType}). Try again or switch Wi-Fi/mobile data.`;
+              net.role = 'local';
+              updateOnlineUI();
+              showToast('Could not connect');
+            }
+          });
+        } catch (e) {
+          cleanupPeer();
+          showToast('Could not join online room');
+        }
+      }
+
+      function updateOnlineUI() {
+        const dot = document.getElementById('online-status-dot');
+        const text = document.getElementById('online-status-text');
+        const btnDisconnect = document.getElementById('btn-online-disconnect');
+        const connectedActions = document.getElementById('online-connected-actions');
+        const headerStatus = document.getElementById('header-net-status');
+        const headerText = document.getElementById('header-net-text');
+        const onlineBtnLabel = document.getElementById('online-btn-label');
+
+        text.textContent = net.statusMsg;
+
+        if (net.status === 'connected') {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+          btnDisconnect.classList.remove('hidden');
+          connectedActions.classList.remove('hidden');
+          headerStatus.classList.remove('hidden');
+          headerText.textContent = `Live: ${net.code}`;
+          onlineBtnLabel.textContent = net.code;
+        } else if (net.status === 'waiting' || net.status === 'connecting') {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0';
+          btnDisconnect.classList.remove('hidden');
+          connectedActions.classList.add('hidden');
+          headerStatus.classList.remove('hidden');
+          headerText.textContent = net.status === 'waiting' ? `Waiting: ${net.code}` : 'Connecting...';
+          onlineBtnLabel.textContent = net.code || 'Online';
+        } else {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0';
+          btnDisconnect.classList.add('hidden');
+          connectedActions.classList.add('hidden');
+          headerStatus.classList.add('hidden');
+          onlineBtnLabel.textContent = 'Play Online';
+        }
+      }
+
+      function playTone(freq = 520, duration = 0.09, type = 'sine') {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0');
+        el.classList.add('opacity-100');
+        clearTimeout(el._hideTimer);
+        el._hideTimer = setTimeout(() => {
+          el.classList.remove('opacity-100');
+          el.classList.add('opacity-0');
+        }, 2600);
+      }
+
+      function getActiveHeat() {
+        if (state.heatSetting !== 'progressive') return state.heatSetting;
+        if (state.round <= 2) return 'flirty';
+        if (state.round <= 5) return 'spicy';
+        return 'steamy';
+      }
+
+      function heatBadgeStyle(heat) {
+        if (heat === 'flirty') return 'bg-pink-500/20 text-pink-300 border border-pink-500/35';
+        if (heat === 'spicy') return 'bg-amber-500/20 text-amber-300 border border-amber-500/35';
+        return 'bg-rose-500/25 text-rose-300 border border-rose-500/45';
+      }
+
+      function modeLabel(mode) {
+        if (mode === 'partners') return 'Partners';
+        if (mode === 'fwb') return 'Friends w/ Benefits';
+        return 'Close Friends';
+      }
+
+      function getCombinedDeck() {
+        return [...BASE_DECK, ...state.customPrompts];
+      }
+
+      function drawPrompt(requestedType) {
+        const activeHeat = getActiveHeat();
+        const all = getCombinedDeck();
+
+        let pool = all.filter(c =>
+          (c.mode === state.mode || c.mode === 'any') &&
+          (!requestedType || c.type === requestedType) &&
+          c.heat === activeHeat &&
+          !state.usedIds.includes(c.id)
+        );
+
+        if (pool.length === 0) {
+          pool = all.filter(c =>
+            (c.mode === state.mode || c.mode === 'any') &&
+            (!requestedType || c.type === requestedType) &&
+            !state.usedIds.includes(c.id)
+          );
+        }
+
+        if (pool.length === 0) {
+          const modeTypeIds = new Set(
+            all.filter(c => (c.mode === state.mode || c.mode === 'any') && (!requestedType || c.type === requestedType)).map(c => c.id)
+          );
+          state.usedIds = state.usedIds.filter(id => !modeTypeIds.has(id));
+          pool = all.filter(c =>
+            (c.mode === state.mode || c.mode === 'any') &&
+            (!requestedType || c.type === requestedType) &&
+            c.heat === activeHeat
+          );
+          if (pool.length === 0) {
+            pool = all.filter(c => (c.mode === state.mode || c.mode === 'any') && (!requestedType || c.type === requestedType));
+          }
+          showToast('Deck reshuffled!');
+        }
+
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        state.usedIds.push(chosen.id);
+
+        const currentPlayer = state.players[state.currentPlayerIndex];
+        const others = state.players.filter((_, idx) => idx !== state.currentPlayerIndex);
+        const otherPlayer = others[Math.floor(Math.random() * others.length)] || currentPlayer;
+
+        const formattedText = chosen.text.replace(/\{other\}/g, otherPlayer.name);
+
+        state.currentCard = {
+          id: chosen.id,
+          type: chosen.type,
+          heat: chosen.heat,
+          text: formattedText,
+          timer: chosen.timer || 0
+        };
+        saveState();
+        playTone(620, 0.12, 'triangle');
+        render();
+      }
+
+      function advanceTurn(outcome) {
+        stopTimer();
+        const player = state.players[state.currentPlayerIndex];
+        if (state.currentCard) {
+          if (outcome === 'completed') {
+            player.completed += 1;
+            playTone(760, 0.12, 'sine');
+          } else {
+            player.skipped += 1;
+            playTone(320, 0.12, 'sine');
+          }
+          state.history.unshift({
+            round: state.round,
+            player: player.name,
+            type: state.currentCard.type,
+            heat: state.currentCard.heat,
+            text: state.currentCard.text,
+            outcome
+          });
+          if (state.history.length > 50) state.history.pop();
+        }
+
+        state.currentCard = null;
+        state.turnsInRound += 1;
+        if (state.turnsInRound >= state.players.length) {
+          state.round += 1;
+          state.turnsInRound = 0;
+        }
+
+        if (state.turnOrder === 'random' && state.players.length > 1) {
+          let nextIdx = state.currentPlayerIndex;
+          while (nextIdx === state.currentPlayerIndex) {
+            nextIdx = Math.floor(Math.random() * state.players.length);
+          }
+          state.currentPlayerIndex = nextIdx;
+        } else {
+          state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+        }
+
+        saveState();
+        render();
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        timerRunning = false;
+      }
+
+      function toggleTimer() {
+        if (!state.currentCard || !state.currentCard.timer) return;
+        if (timerRunning) {
+          stopTimer();
+          document.getElementById('btn-timer-toggle').textContent = 'Resume';
+          if (net.role === 'host') broadcastEvent('TIMER_SYNC', { seconds: timerSecondsLeft, running: false });
+        } else {
+          if (timerSecondsLeft <= 0) timerSecondsLeft = state.currentCard.timer;
+          timerRunning = true;
+          document.getElementById('btn-timer-toggle').textContent = 'Pause';
+          if (net.role === 'host') broadcastEvent('TIMER_SYNC', { seconds: timerSecondsLeft, running: true });
+          timerInterval = setInterval(() => {
+            timerSecondsLeft -= 1;
+            document.getElementById('timer-display').textContent = formatTime(Math.max(0, timerSecondsLeft));
+            if (net.role === 'host') broadcastEvent('TIMER_SYNC', { seconds: Math.max(0, timerSecondsLeft), running: timerSecondsLeft > 0 });
+            if (timerSecondsLeft <= 0) {
+              stopTimer();
+              document.getElementById('btn-timer-toggle').textContent = 'Done';
+              playTone(880, 0.25, 'triangle');
+              showToast('Time is up!');
+            }
+          }, 1000);
+        }
+      }
+
+      function resetTimer() {
+        if (!state.currentCard || !state.currentCard.timer) return;
+        stopTimer();
+        timerSecondsLeft = state.currentCard.timer;
+        document.getElementById('timer-display').textContent = formatTime(timerSecondsLeft);
+        document.getElementById('btn-timer-toggle').textContent = 'Start';
+        if (net.role === 'host') broadcastEvent('TIMER_SYNC', { seconds: timerSecondsLeft, running: false });
+      }
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function performRestartSame() {
+        stopTimer();
+        timerSecondsLeft = 0;
+        state.players.forEach(p => { p.completed = 0; p.skipped = 0; });
+        state.currentPlayerIndex = 0;
+        state.round = 1;
+        state.turnsInRound = 0;
+        state.currentCard = null;
+        state.usedIds = [];
+        state.history = [];
+        state.screen = 'game';
+        saveState();
+        closeModal('modal-restart');
+        showToast('New round started with same players');
+        render();
+      }
+
+      function performRestartFull() {
+        stopTimer();
+        timerSecondsLeft = 0;
+        const preservedCustom = state.customPrompts || [];
+        const preservedSound = state.soundEnabled;
+        state = defaultState();
+        state.customPrompts = preservedCustom;
+        state.soundEnabled = preservedSound;
+        saveState();
+        closeModal('modal-restart');
+        showToast('Reset to setup');
+        render();
+      }
+
+      function renderSetup() {
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+          const active = btn.dataset.mode === state.mode;
+          btn.className = `mode-btn text-left p-4 rounded-2xl border transition cursor-pointer ${
+            active
+              ? 'bg-rose-600/20 border-rose-500 shadow-lg shadow-rose-950/40'
+              : 'bg-white/5 border-white/10 hover:bg-white/10'
+          }`;
+        });
+
+        document.querySelectorAll('.heat-btn').forEach(btn => {
+          const active = btn.dataset.heat === state.heatSetting;
+          btn.className = `heat-btn p-3 rounded-xl border text-left transition cursor-pointer ${
+            active
+              ? 'bg-rose-600/20 border-rose-500'
+              : 'bg-white/5 border-white/10 hover:bg-white/10'
+          }`;
+        });
+
+        document.getElementById('btn-turn-order').textContent =
+          state.turnOrder === 'sequential' ? 'Sequential' : 'Random Spin';
+
+        const list = document.getElementById('setup-players-list');
+        list.innerHTML = '';
+        state.players.forEach((p, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2 p-2 rounded-xl bg-black/35 border border-white/10';
+          row.innerHTML = `
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br ${p.color} flex items-center justify-center text-xs font-bold text-white shrink-0">
+              ${escapeHtml(p.name.charAt(0).toUpperCase() || '?')}
+            </div>
+            <input type="text" data-player-idx="${idx}" maxlength="24" value="${escapeHtml(p.name)}" class="player-name-input flex-1 bg-transparent text-sm text-white focus:outline-none min-w-0" />
+            ${state.players.length > 2 ? `<button type="button" data-remove-idx="${idx}" class="remove-player-btn p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-rose-400 cursor-pointer" title="Remove player"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      function renderGame() {
+        const player = state.players[state.currentPlayerIndex] || state.players[0];
+        const avatar = document.getElementById('current-player-avatar');
+        avatar.className = `w-11 h-11 rounded-full bg-gradient-to-br ${player.color} flex items-center justify-center font-bold text-lg text-white shadow-md`;
+        avatar.textContent = player.name.charAt(0).toUpperCase();
+
+        document.getElementById('current-player-name').textContent = player.name;
+        document.getElementById('round-num').textContent = state.round;
+        document.getElementById('badge-mode').textContent = modeLabel(state.mode);
+        document.getElementById('select-live-heat').value = state.heatSetting;
+
+        const stageChoice = document.getElementById('stage-choice');
+        const stageCard = document.getElementById('stage-card');
+
+        if (!state.currentCard) {
+          stageChoice.classList.remove('hidden');
+          stageCard.classList.add('hidden');
+          const activeHeat = getActiveHeat();
+          const pill = document.getElementById('choice-heat-pill');
+          pill.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider ${heatBadgeStyle(activeHeat)}`;
+          pill.textContent = `${activeHeat} Heat`;
+          document.getElementById('choice-player-name').textContent = player.name;
+        } else {
+          stageChoice.classList.add('hidden');
+          stageCard.classList.remove('hidden');
+
+          const typeBadge = document.getElementById('card-type-badge');
+          typeBadge.textContent = state.currentCard.type.toUpperCase();
+          typeBadge.className = state.currentCard.type === 'truth'
+            ? 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-500/40'
+            : 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-500/25 text-rose-200 border border-rose-500/40';
+
+          const heatBadge = document.getElementById('card-heat-badge');
+          heatBadge.textContent = state.currentCard.heat;
+          heatBadge.className = `px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider ${heatBadgeStyle(state.currentCard.heat)}`;
+
+          document.getElementById('card-text').textContent = state.currentCard.text;
+
+          const timerBox = document.getElementById('card-timer-box');
+          if (state.currentCard.timer > 0) {
+            timerBox.classList.remove('hidden');
+            if (!timerRunning && timerSecondsLeft === 0) {
+              timerSecondsLeft = state.currentCard.timer;
+            }
+            document.getElementById('timer-display').textContent = formatTime(timerSecondsLeft);
+            document.getElementById('btn-timer-toggle').textContent = timerRunning ? 'Pause' : 'Start';
+          } else {
+            timerBox.classList.add('hidden');
+          }
+        }
+
+        const sb = document.getElementById('scoreboard-list');
+        sb.innerHTML = '';
+        state.players.forEach((p, idx) => {
+          const isTurn = idx === state.currentPlayerIndex;
+          const card = document.createElement('div');
+          card.className = `p-2.5 rounded-xl border transition ${
+            isTurn
+              ? 'bg-rose-600/15 border-rose-500/50'
+              : 'bg-black/30 border-white/10'
+          }`;
+          card.innerHTML = `
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-br ${p.color} shrink-0"></span>
+              <span class="text-xs font-semibold text-white truncate">${escapeHtml(p.name)}</span>
+            </div>
+            <div class="mt-1 text-[11px] text-slate-400 flex items-center justify-between">
+              <span>Done: <strong class="text-emerald-400">${p.completed}</strong></span>
+              <span>Pass: <strong class="text-slate-300">${p.skipped}</strong></span>
+            </div>
+          `;
+          sb.appendChild(card);
+        });
+
+        const totalInMode = getCombinedDeck().filter(c => c.mode === state.mode || c.mode === 'any').length;
+        const usedInMode = state.usedIds.length;
+        document.getElementById('deck-remaining').textContent = `${usedInMode} / ${totalInMode} played`;
+      }
+
+      function render() {
+        const setupEl = document.getElementById('screen-setup');
+        const gameEl = document.getElementById('screen-game');
+        if (state.screen === 'setup') {
+          setupEl.classList.remove('hidden');
+          gameEl.classList.add('hidden');
+          renderSetup();
+        } else {
+          setupEl.classList.add('hidden');
+          gameEl.classList.remove('hidden');
+          renderGame();
+        }
+
+        document.getElementById('history-badge').textContent = state.history.length;
+        const soundBtn = document.getElementById('btn-sound');
+        soundBtn.innerHTML = state.soundEnabled
+          ? '<i data-lucide="volume-2" class="w-4 h-4"></i>'
+          : '<i data-lucide="volume-x" class="w-4 h-4 text-slate-500"></i>';
+
+        updateOnlineUI();
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Setup Event Listeners
+      document.getElementById('mode-selector').addEventListener('click', (e) => {
+        const btn = e.target.closest('.mode-btn');
+        if (!btn) return;
+        state.mode = btn.dataset.mode;
+        saveState();
+        renderSetup();
+      });
+
+      document.getElementById('heat-selector').addEventListener('click', (e) => {
+        const btn = e.target.closest('.heat-btn');
+        if (!btn) return;
+        state.heatSetting = btn.dataset.heat;
+        saveState();
+        renderSetup();
+      });
+
+      document.getElementById('btn-turn-order').addEventListener('click', () => {
+        state.turnOrder = state.turnOrder === 'sequential' ? 'random' : 'sequential';
+        saveState();
+        renderSetup();
+      });
+
+      document.getElementById('setup-players-list').addEventListener('input', (e) => {
+        if (!e.target.classList.contains('player-name-input')) return;
+        const idx = Number(e.target.dataset.playerIdx);
+        state.players[idx].name = e.target.value;
+        saveState();
+      });
+
+      document.getElementById('setup-players-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.remove-player-btn');
+        if (!btn) return;
+        const idx = Number(btn.dataset.removeIdx);
+        if (state.players.length <= 2) return;
+        state.players.splice(idx, 1);
+        saveState();
+        render();
+      });
+
+      function addPlayerFromInput() {
+        const input = document.getElementById('input-new-player');
+        const name = input.value.trim();
+        if (!name) return;
+        if (state.players.length >= 8) {
+          showToast('Maximum 8 players reached');
+          return;
+        }
+        state.players.push({
+          id: 'pl-' + Date.now(),
+          name,
+          color: PLAYER_COLORS[state.players.length % PLAYER_COLORS.length],
+          completed: 0,
+          skipped: 0
+        });
+        input.value = '';
+        saveState();
+        render();
+      }
+
+      document.getElementById('btn-add-player').addEventListener('click', addPlayerFromInput);
+      document.getElementById('input-new-player').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') addPlayerFromInput();
+      });
+
+      document.getElementById('btn-start-game').addEventListener('click', () => {
+        state.players.forEach((p, i) => {
+          if (!p.name.trim()) p.name = `Player ${i + 1}`;
+        });
+        state.screen = 'game';
+        state.currentPlayerIndex = 0;
+        state.round = 1;
+        state.turnsInRound = 0;
+        state.currentCard = null;
+        saveState();
+        playTone(540, 0.12, 'triangle');
+        render();
+      });
+
+      // Gameplay Event Listeners (route Guest actions to Host when connected)
+      document.getElementById('select-live-heat').addEventListener('change', (e) => {
+        if (sendGuestAction('SET_HEAT', { heat: e.target.value })) return;
+        state.heatSetting = e.target.value;
+        saveState();
+        renderGame();
+      });
+
+      document.getElementById('btn-pick-truth').addEventListener('click', () => {
+        if (sendGuestAction('PICK_TRUTH')) return;
+        timerSecondsLeft = 0;
+        drawPrompt('truth');
+      });
+      document.getElementById('btn-pick-dare').addEventListener('click', () => {
+        if (sendGuestAction('PICK_DARE')) return;
+        timerSecondsLeft = 0;
+        drawPrompt('dare');
+      });
+      document.getElementById('btn-pick-random').addEventListener('click', () => {
+        if (sendGuestAction('PICK_RANDOM')) return;
+        timerSecondsLeft = 0;
+        drawPrompt(Math.random() < 0.5 ? 'truth' : 'dare');
+      });
+
+      document.getElementById('btn-swap-card').addEventListener('click', () => {
+        if (sendGuestAction('SWAP')) return;
+        stopTimer();
+        timerSecondsLeft = 0;
+        drawPrompt(state.currentCard ? state.currentCard.type : null);
+      });
+
+      document.getElementById('btn-card-complete').addEventListener('click', () => {
+        if (sendGuestAction('COMPLETE')) return;
+        advanceTurn('completed');
+      });
+      document.getElementById('btn-card-skip').addEventListener('click', () => {
+        if (sendGuestAction('SKIP')) return;
+        advanceTurn('skipped');
+      });
+
+      document.getElementById('btn-timer-toggle').addEventListener('click', () => {
+        if (sendGuestAction('TIMER_TOGGLE')) return;
+        toggleTimer();
+      });
+
+      document.getElementById('btn-timer-reset').addEventListener('click', () => {
+        if (sendGuestAction('TIMER_RESET')) return;
+        resetTimer();
+      });
+
+      // Sound toggle
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        render();
+        if (state.soundEnabled) playTone(600, 0.08);
+      });
+
+      // Modals
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      // Online Modal Listeners
+      function openOnlineModal() {
+        if (!document.getElementById('input-room-code').value) {
+          document.getElementById('input-room-code').value = net.code || generateRoomCode();
+        }
+        updateOnlineUI();
+        openModal('modal-online');
+      }
+      document.getElementById('btn-online-open').addEventListener('click', openOnlineModal);
+      document.getElementById('btn-setup-online-cta').addEventListener('click', openOnlineModal);
+
+      document.getElementById('btn-gen-code').addEventListener('click', () => {
+        document.getElementById('input-room-code').value = generateRoomCode();
+      });
+
+      document.getElementById('btn-copy-code').addEventListener('click', () => {
+        const val = normalizeCode(document.getElementById('input-room-code').value);
+        if (!val) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).then(() => showToast(`Copied code: ${val}`)).catch(() => fallbackCopy(val));
+          } else {
+            fallbackCopy(val);
+          }
+        } catch (e) {
+          fallbackCopy(val);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(`Copied code: ${text}`); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById('btn-host-room').addEventListener('click', startHostRoom);
+      document.getElementById('btn-join-room').addEventListener('click', startJoinRoom);
+      document.getElementById('btn-online-disconnect').addEventListener('click', () => {
+        cleanupPeer();
+        showToast('Disconnected from online room');
+      });
+      document.getElementById('btn-send-nudge').addEventListener('click', () => {
+        broadcastEvent('NUDGE');
+        showToast('Flirty nudge sent!');
+      });
+
+      // Restart Modal
+      document.getElementById('btn-restart-open').addEventListener('click', () => openModal('modal-restart'));
+      document.getElementById('btn-restart-same').addEventListener('click', () => {
+        if (sendGuestAction('RESTART_SAME')) { closeModal('modal-restart'); return; }
+        performRestartSame();
+      });
+      document.getElementById('btn-restart-full').addEventListener('click', () => {
+        if (sendGuestAction('RESTART_FULL')) { closeModal('modal-restart'); return; }
+        performRestartFull();
+      });
+
+      // Custom prompt modal
+      document.getElementById('btn-custom-open').addEventListener('click', () => {
+        document.getElementById('custom-feedback').classList.add('hidden');
+        openModal('modal-custom');
+      });
+
+      document.getElementById('btn-save-custom').addEventListener('click', () => {
+        const type = document.getElementById('custom-type').value;
+        const heat = document.getElementById('custom-heat').value;
+        const text = document.getElementById('custom-text').value.trim();
+        if (!text) {
+          showToast('Please enter a prompt first');
+          return;
+        }
+        const prompt = {
+          id: 'cust-' + Date.now(),
+          mode: 'any',
+          type,
+          heat,
+          text,
+          timer: type === 'dare' ? 45 : 0
+        };
+        if (!sendGuestAction('ADD_CUSTOM', { prompt })) {
+          state.customPrompts.push(prompt);
+          saveState();
+          render();
+        }
+        document.getElementById('custom-text').value = '';
+        const fb = document.getElementById('custom-feedback');
+        fb.textContent = 'Saved to your deck!';
+        fb.classList.remove('hidden');
+      });
+
+      // History modal
+      document.getElementById('btn-history-open').addEventListener('click', () => {
+        const list = document.getElementById('history-list');
+        if (state.history.length === 0) {
+          list.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">No turns played yet.</p>';
+        } else {
+          list.innerHTML = state.history.map(item => `
+            <div class="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-white">${escapeHtml(item.player)} • Round ${item.round}</span>
+                <span class="${item.outcome === 'completed' ? 'text-emerald-400' : 'text-slate-400'} uppercase font-semibold">
+                  ${item.type} (${item.outcome})
+                </span>
+              </div>
+              <p class="text-xs text-slate-300">${escapeHtml(item.text)}</p>
+            </div>
+          `).join('');
+        }
+        openModal('modal-history');
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
